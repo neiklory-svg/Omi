@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Corazón para Omaima</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #090010;
+  }
+  canvas {
+    display: block;
+    position: absolute;
+    z-index: 1;
+  }
+  /* Estilos añadidos para el nombre de Omaima */
+  #texto-Omaima {
+    position: absolute;
+    top: 47%; /* Centrado ligeramente hacia arriba para encajar en la forma del corazón */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ffffff; /* Texto blanco... */
+    font-family: 'Arial', sans-serif;
+    font-size: 5rem; /* Tamaño de la letra */
+    font-weight: bold;
+    text-shadow: 0 0 15px #ff4fa3, 0 0 30px #ff4fa3, 0 0 50px #ff4fa3; /* ...con brillo rosa */
+    z-index: 2; /* Asegura que el texto esté por encima de las partículas */
+    pointer-events: none; /* Permite que los clics traspasen el texto hacia el fondo */
+    opacity: 0; /* Inicia invisible para la animación */
+  }
+</style>
+</head>
+<body>
+
+<!-- Añadimos el contenedor del nombre -->
+<div id="texto-Omaima">Omaima</div>
+
+<svg style="position:absolute;visibility:hidden" viewBox="0 0 512 512">
+<path id="heart" d="M256 464S32 336 32 176C32 96 96 48 160 48c48 0 80 32 96 64 16-32 48-64 96-64 64 0 128 48 128 128 0 160-224 288-224 288z"/>
+</svg>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,2000);camera.position.z=500;
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+const path=document.querySelector("#heart"),len=path.getTotalLength(),verts=[];
+for(let i=0;i<len;i+=0.6){let p=path.getPointAtLength(i);let v=new THREE.Vector3(p.x-256,-(p.y-256),0);
+v.x+=(Math.random()-.5)*18;v.y+=(Math.random()-.5)*18;v.z=(Math.random()-.5)*40;verts.push(v);}
+const geo=new THREE.BufferGeometry().setFromPoints(verts);
+const mat=new THREE.PointsMaterial({color:0xff4fa3,size:3.5,transparent:true,opacity:1});
+const pts=new THREE.Points(geo,mat);scene.add(pts);
+
+function play(){
+  // Animación del texto de Omaima: aparece suavemente desde el fondo
+  gsap.fromTo("#texto-Omaima", 
+    { opacity: 0, scale: 0.5 }, 
+    { opacity: 1, scale: 1, duration: 2.5, delay: 1.5, ease: "power3.out" }
+  );
+
+  verts.forEach((v,i)=>{
+   let tx=v.x,ty=v.y,tz=v.z;
+   v.x=(Math.random()-.5)*900;v.y=(Math.random()-.5)*700;v.z=(Math.random()-.5)*600;
+   gsap.to(v,{x:tx,y:ty,z:tz,duration:2+Math.random()*2,delay:i*0.0015,ease:"power3.out"});
+  });
+}
+
+function anim(){requestAnimationFrame(anim);let a=geo.attributes.position.array;
+for(let i=0;i<verts.length;i++){a[i*3]=verts[i].x;a[i*3+1]=verts[i].y;a[i*3+2]=verts[i].z;}
+geo.attributes.position.needsUpdate=true;pts.rotation.y+=0.002;renderer.render(scene,camera);}
+
+play();anim();
+addEventListener("click",play);
+</script>
+</body>
+</html>
